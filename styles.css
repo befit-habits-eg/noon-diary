@@ -936,3 +936,61 @@ body.night .photo-tools button.on{color:#e8bd72;border-color:rgba(232,189,114,.4
 body.night .nav-btn{color:#a98d67;text-decoration-color:rgba(232,199,138,.3)}
 body.night .leaf.frame-gold::after{border-color:rgba(232,199,138,.4);box-shadow:inset 0 0 0 4px rgba(232,199,138,.14)}
 body.night .leaf.frame-green::after{border-color:rgba(90,160,130,.55);box-shadow:inset 0 0 0 4px rgba(90,160,130,.10)}
+
+/* كود الاسترجاع */
+.link-btn{
+  appearance:none;
+  background:transparent;
+  border:0;
+  margin:14px auto 0;
+  padding:10px 14px;
+  font-family:var(--sans);
+  font-size:14px;
+  color:var(--ink-3);
+  text-decoration:underline;
+  text-underline-offset:4px;
+  cursor:pointer;
+}
+.code-title{font-family:var(--display);font-size:26px;color:var(--ink);margin:0 0 10px;text-align:center}
+.code-note{font-family:var(--sans);font-size:14px;line-height:1.75;color:var(--ink-2);margin:0 0 18px;text-align:center;max-width:320px}
+.code-note.small{font-size:12.5px;color:var(--ink-3);margin:14px 0 0}
+.code-value{
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:26px;
+  letter-spacing:.14em;
+  color:var(--red);
+  background:#fffaf0;
+  border:1px dashed rgba(141,31,42,.45);
+  border-radius:12px;
+  padding:14px 10px;
+  margin:0 auto;
+  text-align:center;
+  direction:ltr;
+  user-select:all;
+}
+.code-done{
+  appearance:none;
+  margin:22px auto 0;
+  display:block;
+  min-width:180px;
+  padding:13px 22px;
+  border-radius:12px;
+  border:1px solid var(--red-2);
+  background:var(--red);
+  color:#fff5e8;
+  font-family:var(--sans);
+  font-size:16px;
+  cursor:pointer;
+}
+.pill-select{
+  appearance:none;
+  -webkit-appearance:none;
+  border:1px solid rgba(184,147,74,.6);
+  background:#fffaf0;
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:13.5px;
+  padding:8px 12px;
+  border-radius:99px;
+  cursor:pointer;
+}
