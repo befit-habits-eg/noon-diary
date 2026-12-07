@@ -67,7 +67,20 @@
 
     <div class="keypad" id="lock-keypad"></div>
 
+    <button type="button" class="link-btn" id="btn-forgot">نسيت الأرقام؟</button>
+
     <p class="hint">بتتقفل لوحدها لما تسيبي الموبايل شوية.</p>
+  </div>
+</section>
+
+<!-- كود الاسترجاع -->
+<section id="screen-code" class="screen" hidden>
+  <div class="veil">
+    <h2 class="code-title">كود الاسترجاع</h2>
+    <p class="code-note">ده الكود اللي بيفتح الدفتر لو نسيتي الأرقام. بيتعرض مرة واحدة بس، فاكتبيه في مكان آمن أو صوّريه.</p>
+    <p class="code-value" id="code-value" dir="ltr">—</p>
+    <p class="code-note small">كل كود بيشتغل مرة واحدة. لما تستخدميه، بيتولّد كود جديد ويظهرلك مكانه.</p>
+    <button type="button" class="code-done" id="code-done">حفظته</button>
   </div>
 </section>
 
@@ -171,6 +184,24 @@
       <div class="panel-actions">
         <button type="button" class="pill-btn" id="btn-backup-out">اطلعي نسخة</button>
         <button type="button" class="pill-btn" id="btn-backup-in">استرجاع</button>
+      </div>
+    </div>
+    <div class="panel-row">
+      <span class="panel-label">الأرقام السرية</span>
+      <div class="panel-actions">
+        <button type="button" class="pill-btn" id="btn-change-pin">تغيير</button>
+      </div>
+    </div>
+    <div class="panel-row">
+      <span class="panel-label">القفل التلقائي<span class="panel-sub">لما تسيبي الموبايل</span></span>
+      <div class="panel-actions">
+        <select class="pill-select" id="autolock" aria-label="القفل التلقائي">
+          <option value="0">فورًا</option>
+          <option value="1">بعد دقيقة</option>
+          <option value="5">بعد ٥ دقايق</option>
+          <option value="15">بعد ربع ساعة</option>
+          <option value="-1">مفيش</option>
+        </select>
       </div>
     </div>
   </div>
