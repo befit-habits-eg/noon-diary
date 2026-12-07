@@ -166,9 +166,30 @@
       <span class="panel-label">ورق الليل<span class="panel-sub" id="night-sub">بيشتغل لوحده بعد المغرب</span></span>
       <button type="button" class="switch" id="btn-night" role="switch" aria-checked="false" aria-label="ورق الليل"></button>
     </div>
+    <div class="panel-row">
+      <span class="panel-label">نسخة احتياطية<span class="panel-sub">ملف مشفّر بكلمة سر تحطيها انتي</span></span>
+      <div class="panel-actions">
+        <button type="button" class="pill-btn" id="btn-backup-out">اطلعي نسخة</button>
+        <button type="button" class="pill-btn" id="btn-backup-in">استرجاع</button>
+      </div>
+    </div>
   </div>
 </div>
 
+<div class="sheet-backdrop" id="pass-ask" hidden>
+  <div class="confirm-box" role="dialog" aria-modal="true" aria-labelledby="pass-title">
+    <p id="pass-title">كلمة سر النسخة</p>
+    <p class="pass-note" id="pass-note"></p>
+    <input type="password" class="pass-input" id="pass-input" autocomplete="new-password" autocapitalize="off" spellcheck="false" dir="ltr" aria-label="كلمة السر" placeholder="اكتبي الكلمة هنا">
+    <p class="error" id="pass-err" role="status" aria-live="polite"></p>
+    <div class="confirm-actions">
+      <button type="button" class="btn-ghost" id="pass-no">لأ</button>
+      <button type="button" class="btn-danger" id="pass-yes">تمام</button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="file-backup" accept=".noonbak,application/octet-stream" hidden>
 <input type="file" id="file-gal" accept="image/*" hidden>
 <input type="file" id="file-cam" accept="image/*" capture="environment" hidden>
 
