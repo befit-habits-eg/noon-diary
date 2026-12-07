@@ -66,6 +66,7 @@
       </svg>
       <h1 class="wordmark">سِتر</h1>
       <p class="tagline">دفترك، لوحدك.</p>
+      <button type="button" class="install-btn" id="install-btn-setup" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M7.5 10.5 12 15l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 17v2.5h15V17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>ثبّتي التطبيق على الشاشة</span></button>
     </div>
 
     <p id="setup-instruction" class="instruction">اختاري ٤ أرقام، وانتي بس اللي تعرفيهم.</p>
@@ -182,6 +183,8 @@
       <button type="button" class="pick-btn" id="choice-gal">من الجاليري</button>
       <button type="button" class="pick-btn" id="choice-cam">كاميرا</button>
     </div>
+
+    <button type="button" class="install-btn home-install" id="install-btn-home" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M7.5 10.5 12 15l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 17v2.5h15V17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>ثبّتي التطبيق على الشاشة</span></button>
 
     <p class="home-hint">أو افتحي نوت قديم من «النوتس» فوق</p>
     <svg class="home-garden" viewBox="0 0 390 170" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">
@@ -411,11 +414,8 @@
     <div class="panel-grip"></div>
     <h2 class="install-title">خلّي «سِتر» على الشاشة</h2>
     <p class="install-sub">عشان تفتحيه بضغطة واحدة، من غير ما تدوري على اللينك كل مرة.</p>
-    <ol class="install-steps">
-      <li><span class="n">١</span><span class="t">دوسي على زرار المشاركة في سفاري <svg viewBox="0 0 24 24" class="share-ico" aria-hidden="true" focusable="false"><path d="M12 3v11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8 7l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 11H4.5v9.5h15V11H18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> (المربع اللي طالع منه سهم لفوق).</span></li>
-      <li><span class="n">٢</span><span class="t">اختاري «إضافة إلى الشاشة الرئيسية».</span></li>
-      <li><span class="n">٣</span><span class="t">دوسي «إضافة».</span></li>
-    </ol>
+    <ol class="install-steps" id="install-steps"></ol>
+    <button type="button" class="pill-btn install-go" id="install-go" hidden>ثبّتي التطبيق دلوقتي</button>
     <button type="button" class="pill-btn install-ok" id="install-ok">تمام، فهمت</button>
   </div>
 </div>
