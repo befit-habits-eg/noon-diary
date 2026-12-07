@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<title>مذكرات نون</title>
+<meta name="theme-color" content="#f7edda">
+<meta name="color-scheme" content="light">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="مذكرات نون">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/icon-180.png">
+<link rel="icon" type="image/png" href="./icons/icon-192.png">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+<!-- شاشة أول مرة: اختيار الأرقام -->
+<section id="screen-setup" class="screen" hidden>
+  <div class="veil">
+    <div class="brand">
+      <svg class="ornament" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+        <path d="M32 3 L38 12 L49 9 L46 20 L55 26 L46 32 L55 38 L46 44 L49 55 L38 52 L32 61 L26 52 L15 55 L18 44 L9 38 L18 32 L9 26 L18 20 L15 9 L26 12 Z"
+              fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+        <circle cx="32" cy="32" r="4.2" fill="currentColor"/>
+      </svg>
+      <h1 class="wordmark">مذكرات نون</h1>
+      <p class="tagline">دفترك، لوحدك.</p>
+    </div>
+
+    <p id="setup-instruction" class="instruction">اختاري ٤ أرقام، وانتي بس اللي تعرفيهم.</p>
+    <div class="dots" id="setup-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <p id="setup-error" class="error" role="status" aria-live="polite"></p>
+
+    <div class="keypad" id="setup-keypad"></div>
+
+    <p class="hint">في أي وقت، دبل تاتش على التاريخ فوق بيقفل الدفتر على طول.</p>
+
+    <div class="notice">
+      <p><strong>مفيش استرجاع.</strong> لو نسيتي الأربع أرقام، الصفحات مش هتتفتح تاني. مفيش إيميل، مفيش حساب، ومفيش نسخة على أي سيرفر.</p>
+      <p>كل حاجة بتتخزن على الموبايل بس، ومش بتطلع منه.</p>
+    </div>
+  </div>
+</section>
+
+<!-- شاشة القفل -->
+<section id="screen-lock" class="screen" hidden>
+  <div class="veil">
+    <div class="brand">
+      <svg class="ornament" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+        <path d="M32 3 L38 12 L49 9 L46 20 L55 26 L46 32 L55 38 L46 44 L49 55 L38 52 L32 61 L26 52 L15 55 L18 44 L9 38 L18 32 L9 26 L18 20 L15 9 L26 12 Z"
+              fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+        <circle cx="32" cy="32" r="4.2" fill="currentColor"/>
+      </svg>
+      <h1 class="wordmark">مذكرات نون</h1>
+      <p class="nights" id="lock-nights"></p>
+    </div>
+
+    <p class="instruction">اكتبي الأربع أرقام</p>
+    <div class="dots" id="lock-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <p id="lock-error" class="error" role="status" aria-live="polite"></p>
+
+    <div class="keypad" id="lock-keypad"></div>
+
+    <p class="hint">بتتقفل لوحدها لما تسيبي الموبايل شوية.</p>
+  </div>
+</section>
+
+<!-- صفحة النهاردة -->
+<section id="screen-page" class="screen" hidden>
+  <header class="page-head" id="page-head">
+    <p class="date" id="page-date">—</p>
+    <div class="head-row">
+      <p class="date-sub" id="page-sub">—</p>
+      <button type="button" class="read-btn" id="btn-read" aria-label="اقريها لي" title="اقريها لي">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M4 9.2v5.6h3.4L13 19V5L7.4 9.2H4z" fill="currentColor"/>
+        <path d="M16 8.6a4.6 4.6 0 0 1 0 6.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M18.6 6a8 8 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity=".5"/>
+      </svg>
+      <span>اقريها لي</span>
+      </button>
+      <button type="button" class="gear-btn" id="btn-tools" aria-label="أدوات الصفحة" title="أدوات الصفحة">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M4 8.5h16M4 15.5h16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          <circle cx="9.5" cy="8.5" r="2.5" fill="var(--gear-fill,#fdf8ea)" stroke="currentColor" stroke-width="1.6"/>
+          <circle cx="14.5" cy="15.5" r="2.5" fill="var(--gear-fill,#fdf8ea)" stroke="currentColor" stroke-width="1.6"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="book" id="book">
+    <article class="leaf leaf-under" id="leaf-under" aria-hidden="true"></article>
+    <article class="leaf leaf-top" id="leaf-top"></article>
+  </div>
+
+  <footer class="dock" id="dock">
+    <button type="button" class="nav-btn" id="btn-older" hidden>الصفحة اللي فاتت</button>
+    <button type="button" class="tool-btn" id="btn-love" aria-label="أحب الليلة دي" title="أحب الليلة دي">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M12 19.6s-7-4.2-7-8.9a4 4 0 0 1 7-2.6 4 4 0 0 1 7 2.6c0 4.7-7 8.9-7 8.9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+      </svg>
+    </button>
+    <div class="mic-wrap" id="mic-wrap">
+      <button type="button" class="mic" id="btn-mic" aria-label="سجّلي صوتك">
+        <span class="rec-ring" aria-hidden="true"></span>
+        <svg class="mic-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/>
+          <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M12 18v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <span class="mic-status">
+        <span class="mic-label" id="mic-label">اتكلمي</span>
+        <span class="rec-time" id="rec-time" hidden>0:00</span>
+      </span>
+    </div>
+    <button type="button" class="nav-btn" id="btn-today" hidden>النهاردة</button>
+  </footer>
+</section>
+
+<!-- تأكيد المسح -->
+<div class="sheet-backdrop" id="confirm" hidden>
+  <div class="confirm-box" role="dialog" aria-modal="true" aria-labelledby="confirm-text">
+    <p id="confirm-text">تمسحي التسجيل ده؟</p>
+    <div class="confirm-actions">
+      <button type="button" class="btn-ghost" id="confirm-no">لأ</button>
+      <button type="button" class="btn-danger" id="confirm-yes">امسحي</button>
+    </div>
+  </div>
+</div>
+
+<div class="panel-wrap" id="panel" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-label="أدوات الصفحة">
+    <div class="panel-grip"></div>
+    <div class="panel-row">
+      <span class="panel-label">صورة</span>
+      <div class="panel-actions">
+        <button type="button" class="pill-btn" id="btn-photo-gal">من الجاليري</button>
+        <button type="button" class="pill-btn" id="btn-photo-cam">كاميرا</button>
+      </div>
+    </div>
+    <div class="panel-row" id="place-row" hidden>
+      <span class="panel-label">مكان الصورة</span>
+      <div class="panel-actions">
+        <button type="button" class="pill-btn" id="btn-place-top">فوق</button>
+        <button type="button" class="pill-btn" id="btn-place-side">على الجنب</button>
+      </div>
+    </div>
+    <div class="panel-row">
+      <span class="panel-label">إطار الصفحة</span>
+      <div class="frames" id="frames">
+        <button type="button" class="swatch" data-f="plain" aria-label="ورق سادة"></button>
+        <button type="button" class="swatch" data-f="gold" aria-label="ذهبي رفيع"></button>
+        <button type="button" class="swatch" data-f="kilim" aria-label="كليم"></button>
+        <button type="button" class="swatch" data-f="green" aria-label="أخضر جامع"></button>
+      </div>
+    </div>
+    <div class="panel-row">
+      <span class="panel-label">ورق الليل<span class="panel-sub" id="night-sub">بيشتغل لوحده بعد المغرب</span></span>
+      <button type="button" class="switch" id="btn-night" role="switch" aria-checked="false" aria-label="ورق الليل"></button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="file-gal" accept="image/*" hidden>
+<input type="file" id="file-cam" accept="image/*" capture="environment" hidden>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="./app.js"></script>
+</body>
+</html>
