@@ -56,6 +56,7 @@
 
 <!-- شاشة أول مرة: اختيار الأرقام -->
 <section id="screen-setup" class="screen" hidden>
+  <div class="space-bg" aria-hidden="true"><div class="sp-sky"></div><div class="sp-stars"></div></div>
   <div class="veil">
     <div class="brand">
       <svg class="ornament" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
@@ -84,6 +85,7 @@
 
 <!-- شاشة القفل -->
 <section id="screen-lock" class="screen" hidden>
+  <div class="space-bg" aria-hidden="true"><div class="sp-sky"></div><div class="sp-stars"></div></div>
   <div class="veil">
     <div class="brand">
       <svg class="ornament" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
@@ -123,9 +125,103 @@
   </div>
 </section>
 
+<!-- الشاشة الرئيسية: من هنا تبدأ النوت -->
+<section id="screen-home" class="screen" hidden>
+  <div class="space-bg" aria-hidden="true"><div class="sp-sky"></div><div class="sp-stars"></div></div>
+  <div class="home-veil">
+    <header class="home-head">
+      <div>
+        <h1 class="home-name">سِتر</h1>
+        <p class="home-date" id="home-date">—</p>
+      </div>
+      <button type="button" class="home-drawer-btn" id="btn-drawer-home" aria-label="كل النوتس">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M4 7h16M4 12h16M4 17h10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+        <span>النوتس</span>
+      </button>
+    </header>
+
+    <p class="home-q">تحبي تبدأي إزاي؟</p>
+
+    <div class="choices">
+      <button type="button" class="choice" id="choice-write">
+        <span class="choice-ico">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 20h4L20 8l-4-4L4 16v4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+            <path d="M14.5 5.5 18.5 9.5" fill="none" stroke="currentColor" stroke-width="1.7"/>
+          </svg>
+        </span>
+        <span class="choice-t"><b>اكتبي نوت</b><small>بإيدك، كلمة كلمة</small></span>
+      </button>
+
+      <button type="button" class="choice" id="choice-voice">
+        <span class="choice-ico">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/>
+            <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M12 18v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="choice-t"><b>سجلي نوت بالصوت</b><small>اتكلمي، وأنا بسجّل صوتك</small></span>
+      </button>
+
+      <button type="button" class="choice" id="choice-photo">
+        <span class="choice-ico">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <rect x="3" y="6" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/>
+            <circle cx="9" cy="11.5" r="1.9" fill="currentColor"/>
+            <path d="M4.5 18.5 10 13l4 4 2.5-2.5 3.5 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="choice-t"><b>نوت بصورة</b><small>صورة من الجاليري أو الكاميرا</small></span>
+      </button>
+    </div>
+
+    <div class="photo-pick" id="photo-pick" hidden>
+      <button type="button" class="pick-btn" id="choice-gal">من الجاليري</button>
+      <button type="button" class="pick-btn" id="choice-cam">كاميرا</button>
+    </div>
+
+    <p class="home-hint">أو افتحي نوت قديم من «النوتس» فوق</p>
+    <svg class="home-garden" viewBox="0 0 390 170" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">
+      <g stroke="#8fe3b4" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".85">
+        <path d="M64 170c0-34 7-58 20-78"/>
+        <path d="M318 170c0-30-5-52-16-70"/>
+        <path d="M192 170c0-22 3-38 9-50"/>
+      </g>
+      <g fill="#8fe3b4" opacity=".8">
+        <ellipse cx="50" cy="132" rx="13" ry="6" transform="rotate(-26 50 132)"/>
+        <ellipse cx="332" cy="136" rx="13" ry="6" transform="rotate(24 332 136)"/>
+        <ellipse cx="204" cy="142" rx="10" ry="5" transform="rotate(-18 204 142)"/>
+      </g>
+      <g fill="#ffb3c7">
+        <circle cx="84" cy="86" r="12"/><circle cx="98" cy="76" r="12"/><circle cx="112" cy="86" r="12"/><circle cx="106" cy="100" r="12"/><circle cx="90" cy="100" r="12"/>
+      </g>
+      <circle cx="98" cy="88" r="7.5" fill="#ffe27a"/>
+      <g fill="#ffe9a8">
+        <circle cx="302" cy="92" r="11"/><circle cx="315" cy="83" r="11"/><circle cx="328" cy="92" r="11"/><circle cx="322" cy="105" r="11"/><circle cx="307" cy="105" r="11"/>
+      </g>
+      <circle cx="315" cy="94" r="6.5" fill="#ff9f6e"/>
+      <g fill="#ffffff" opacity=".95">
+        <circle cx="186" cy="112" r="9"/><circle cx="196" cy="105" r="9"/><circle cx="206" cy="112" r="9"/><circle cx="202" cy="122" r="9"/><circle cx="190" cy="122" r="9"/>
+      </g>
+      <circle cx="196" cy="113" r="5" fill="#ffd166"/>
+    </svg>
+  </div>
+</section>
+
 <!-- صفحة النهاردة -->
 <section id="screen-page" class="screen" hidden>
   <header class="page-head" id="page-head">
+    <div class="top-bar">
+      <button type="button" class="mini-home" id="btn-home" aria-label="الرئيسية">سِتر</button>
+      <button type="button" class="mini-list" id="btn-list" aria-label="كل النوتس" title="كل النوتس">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M4 7h16M4 12h16M4 17h10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
     <p class="date" id="page-date">—</p>
     <div class="head-row">
       <p class="date-sub" id="page-sub">—</p>
@@ -322,6 +418,17 @@
     </ol>
     <button type="button" class="pill-btn install-ok" id="install-ok">تمام، فهمت</button>
   </div>
+</div>
+
+<div class="drawer-wrap" id="drawer-wrap" hidden>
+  <aside class="drawer" role="dialog" aria-modal="true" aria-label="كل النوتس">
+    <div class="drawer-head">
+      <h2>النوتس</h2>
+      <button type="button" class="drawer-x" id="drawer-x" aria-label="إغلاق">×</button>
+    </div>
+    <button type="button" class="drawer-new" id="drawer-new">نوت جديد النهاردة</button>
+    <div class="drawer-list" id="drawer-list"></div>
+  </aside>
 </div>
 
 <div class="toast" id="toast" hidden></div>
