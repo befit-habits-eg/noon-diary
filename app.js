@@ -123,6 +123,8 @@
     busy: false,
     nights: 0,
     frame: 'plain',
+    theme: 'light',
+    scene: 'none',
     night: false,
     nightAuto: true,
     photoUrls: new Map()
@@ -1432,7 +1434,9 @@
 
   /* ---------------- الإطار وورق الليل ---------------- */
 
-  const FRAMES = ['plain', 'gold', 'kilim', 'green'];
+  const FRAMES = ['plain', 'gold', 'kilim', 'green', 'indigo', 'ink', 'dots', 'double'];
+  const THEMES = ['light', 'dark', 'blue', 'green', 'rose', 'sand'];
+  const SCENES = ['none', 'stars', 'sky', 'galaxy', 'trees', 'flowers'];
 
   function applyFrame(f) {
     state.frame = f;
@@ -1451,6 +1455,41 @@
     await idbPut('meta', { key: 'frame', value: f });
   }
 
+  function applyTheme() {
+    const t = state.theme || 'light';
+    document.body.dataset.theme = (t === 'light' || t === 'dark') ? '' : t;
+    document.querySelectorAll('#themes .sw').forEach(function (b) {
+      b.classList.toggle('on', b.dataset.t === t);
+    });
+  }
+
+  async function setTheme(t) {
+    state.theme = t;
+    if (t === 'dark') {
+      if (!state.night) await setNight(true);
+    } else if (state.night) {
+      await setNight(false);
+    }
+    applyTheme();
+    await idbPut('meta', { key: 'theme', value: t });
+  }
+
+  function applyScene() {
+    const s = state.scene || 'none';
+    document.body.dataset.scene = s === 'none' ? '' : s;
+    /* الجلاكسي ورق غامق، فبياخد نفس شكل ورق الليل (من غير ما يلمس المفتاح) */
+    document.body.classList.toggle('night', !!state.night || s === 'galaxy');
+    document.querySelectorAll('#scenes .scene-chip').forEach(function (b) {
+      b.classList.toggle('on', b.dataset.s === s);
+    });
+  }
+
+  async function setScene(s) {
+    state.scene = s;
+    applyScene();
+    await idbPut('meta', { key: 'scene', value: s });
+  }
+
   function autoNight() {
     const h = new Date().getHours();
     return h >= 18 || h < 5;
@@ -1458,7 +1497,7 @@
 
   function applyNight(on) {
     state.night = on;
-    document.body.classList.toggle('night', on);
+    document.body.classList.toggle('night', on || state.scene === 'galaxy');
     const sw = $('#btn-night');
     if (sw) {
       sw.classList.toggle('on', on);
@@ -1477,6 +1516,10 @@
   async function loadLook() {
     const fr = await idbGet('meta', 'frame');
     applyFrame((fr && fr.value) || 'plain');
+    const th = await idbGet('meta', 'theme');
+    state.theme = (th && th.value) || 'light';
+    const sc = await idbGet('meta', 'scene');
+    state.scene = (sc && sc.value) || 'none';
     const nt = await idbGet('meta', 'night');
     if (nt && nt.value) {
       state.nightAuto = false;
@@ -1487,6 +1530,9 @@
       state.nightAuto = true;
       applyNight(autoNight());
     }
+    if (state.theme === 'dark') applyNight(true);
+    applyTheme();
+    applyScene();
   }
 
   /* ---------------- لوحة الأدوات ---------------- */
@@ -1535,6 +1581,12 @@
       sw.addEventListener('click', function () { setFrame(sw.dataset.f); });
     });
     $('#btn-night').addEventListener('click', function () { setNight(!state.night); });
+    document.querySelectorAll('#themes .sw').forEach(function (b) {
+      b.addEventListener('click', function () { setTheme(b.dataset.t); });
+    });
+    document.querySelectorAll('#scenes .scene-chip').forEach(function (b) {
+      b.addEventListener('click', function () { setScene(b.dataset.s); });
+    });
     $('#btn-place-top').addEventListener('click', function () { closePanel(); setPhotoPlacement('top'); });
     $('#btn-place-side').addEventListener('click', function () { closePanel(); setPhotoPlacement('side'); });
     $('#btn-love').addEventListener('click', async function () {
