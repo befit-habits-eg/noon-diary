@@ -1357,6 +1357,43 @@ body[data-scene="galaxy"] .mic-label{color:#b9a6e0}
 }
 .share-ico{width:17px;height:17px;vertical-align:-3px;color:var(--red)}
 .install-ok{display:block;width:100%;text-align:center}
+.install-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  width:100%;
+  max-width:330px;
+  margin:14px auto 0;
+  padding:12px 16px;
+  border-radius:999px;
+  border:1px solid rgba(255,233,168,.62);
+  background:rgba(16,26,62,.58);
+  color:#fff;
+  font-family:var(--sans);
+  font-size:14px;
+  font-weight:600;
+  cursor:pointer;
+  -webkit-backdrop-filter:blur(4px);
+  backdrop-filter:blur(4px);
+  box-shadow:0 10px 24px -18px rgba(0,0,0,.9);
+}
+.install-btn svg{width:17px;height:17px;flex:none}
+.install-btn[hidden]{display:none}
+.install-btn:active{background:rgba(40,58,120,.7)}
+.home-install{margin-top:14px;flex:none}
+.install-go{
+  display:block;
+  width:100%;
+  text-align:center;
+  margin:0 0 10px;
+  padding:13px 12px;
+  font-size:15px;
+  font-weight:600;
+  background:rgba(141,31,42,.10);
+  border-color:rgba(141,31,42,.42);
+  color:var(--red);
+}
 
 /* اللوحات بتفضل ورق فاتح، فالكلام جواها يفضل حبر غامق في كل الأوضاع */
 .panel{
