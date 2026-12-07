@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
-<title>مذكرات نون</title>
+<title>سِتر</title>
 <meta name="theme-color" content="#8d1f2a">
 <meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="مذكرات نون">
+<meta name="apple-mobile-web-app-title" content="سِتر">
 <meta name="format-detection" content="telephone=no">
 <meta name="robots" content="noindex, nofollow">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -19,6 +19,40 @@
 <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
+<div id="splash">
+  <div class="sp-sky"></div>
+  <div class="sp-stars"></div>
+  <div class="sp-mark">
+    <h1 class="sp-name">سِتر</h1>
+    <div class="sp-rule"></div>
+    <p class="sp-tag">دفترك، على تليفونك</p>
+  </div>
+  <svg class="sp-garden" viewBox="0 0 390 170" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+    <g stroke="#8fe3b4" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".9">
+      <path d="M64 170c0-34 7-58 20-78"/>
+      <path d="M318 170c0-30-5-52-16-70"/>
+      <path d="M192 170c0-22 3-38 9-50"/>
+    </g>
+    <g fill="#8fe3b4" opacity=".85">
+      <ellipse cx="50" cy="132" rx="13" ry="6" transform="rotate(-26 50 132)"/>
+      <ellipse cx="332" cy="136" rx="13" ry="6" transform="rotate(24 332 136)"/>
+      <ellipse cx="204" cy="142" rx="10" ry="5" transform="rotate(-18 204 142)"/>
+    </g>
+    <g fill="#ffb3c7">
+      <circle cx="84" cy="86" r="12"/><circle cx="98" cy="76" r="12"/><circle cx="112" cy="86" r="12"/><circle cx="106" cy="100" r="12"/><circle cx="90" cy="100" r="12"/>
+    </g>
+    <circle cx="98" cy="88" r="7.5" fill="#ffe27a"/>
+    <g fill="#ffe9a8">
+      <circle cx="302" cy="92" r="11"/><circle cx="315" cy="83" r="11"/><circle cx="328" cy="92" r="11"/><circle cx="322" cy="105" r="11"/><circle cx="307" cy="105" r="11"/>
+    </g>
+    <circle cx="315" cy="94" r="6.5" fill="#ff9f6e"/>
+    <g fill="#ffffff" opacity=".95">
+      <circle cx="186" cy="112" r="9"/><circle cx="196" cy="105" r="9"/><circle cx="206" cy="112" r="9"/><circle cx="202" cy="122" r="9"/><circle cx="190" cy="122" r="9"/>
+    </g>
+    <circle cx="196" cy="113" r="5" fill="#ffd166"/>
+  </svg>
+</div>
+
 
 <!-- شاشة أول مرة: اختيار الأرقام -->
 <section id="screen-setup" class="screen" hidden>
@@ -29,7 +63,7 @@
               fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
         <circle cx="32" cy="32" r="4.2" fill="currentColor"/>
       </svg>
-      <h1 class="wordmark">مذكرات نون</h1>
+      <h1 class="wordmark">سِتر</h1>
       <p class="tagline">دفترك، لوحدك.</p>
     </div>
 
@@ -57,7 +91,7 @@
               fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
         <circle cx="32" cy="32" r="4.2" fill="currentColor"/>
       </svg>
-      <h1 class="wordmark">مذكرات نون</h1>
+      <h1 class="wordmark">سِتر</h1>
       <p class="nights" id="lock-nights"></p>
     </div>
 
@@ -273,6 +307,20 @@
     <div class="panel-grip"></div>
     <input type="search" class="search-input" id="search-input" placeholder="دوّري بكلمة…" autocomplete="off" autocapitalize="off" spellcheck="false" dir="rtl" aria-label="كلمة البحث">
     <div class="search-results" id="search-results"></div>
+  </div>
+</div>
+
+<div class="panel-wrap" id="install-wrap" hidden>
+  <div class="panel install-panel" role="dialog" aria-modal="true" aria-label="تثبيت التطبيق على الشاشة">
+    <div class="panel-grip"></div>
+    <h2 class="install-title">خلّي «سِتر» على الشاشة</h2>
+    <p class="install-sub">عشان تفتحيه بضغطة واحدة، من غير ما تدوري على اللينك كل مرة.</p>
+    <ol class="install-steps">
+      <li><span class="n">١</span><span class="t">دوسي على زرار المشاركة في سفاري <svg viewBox="0 0 24 24" class="share-ico" aria-hidden="true" focusable="false"><path d="M12 3v11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8 7l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 11H4.5v9.5h15V11H18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> (المربع اللي طالع منه سهم لفوق).</span></li>
+      <li><span class="n">٢</span><span class="t">اختاري «إضافة إلى الشاشة الرئيسية».</span></li>
+      <li><span class="n">٣</span><span class="t">دوسي «إضافة».</span></li>
+    </ol>
+    <button type="button" class="pill-btn install-ok" id="install-ok">تمام، فهمت</button>
   </div>
 </div>
 
