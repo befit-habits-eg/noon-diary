@@ -135,12 +135,15 @@
         <h1 class="home-name">سِتر</h1>
         <p class="home-date" id="home-date">—</p>
       </div>
-      <button type="button" class="home-drawer-btn" id="btn-drawer-home" aria-label="كل النوتس">
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <path d="M4 7h16M4 12h16M4 17h10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
-        </svg>
-        <span>النوتس</span>
-      </button>
+      <div class="home-btns">
+        <button type="button" class="home-gear" id="btn-settings-home" aria-label="الإعدادات" title="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.1" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.2v2.1M12 18.7v2.1M3.2 12h2.1M18.7 12h2.1M5.9 5.9l1.5 1.5M16.6 16.6l1.5 1.5M18.1 5.9l-1.5 1.5M7.4 16.6l-1.5 1.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+        <button type="button" class="home-drawer-btn" id="btn-drawer-home" aria-label="كل النوتس">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 7h16M4 12h16M4 17h10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+          <span>النوتس</span>
+        </button>
+      </div>
     </header>
 
     <p class="home-q">تحبي تبدأي إزاي؟</p>
@@ -242,13 +245,7 @@
           <path d="M15.4 15.4 L20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
         </svg>
       </button>
-      <button type="button" class="gear-btn" id="btn-tools" aria-label="أدوات الصفحة" title="أدوات الصفحة">
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <path d="M4 8.5h16M4 15.5h16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-          <circle cx="9.5" cy="8.5" r="2.5" fill="var(--gear-fill,#fdf8ea)" stroke="currentColor" stroke-width="1.6"/>
-          <circle cx="14.5" cy="15.5" r="2.5" fill="var(--gear-fill,#fdf8ea)" stroke="currentColor" stroke-width="1.6"/>
-        </svg>
-      </button>
+      <button type="button" class="gear-btn" id="btn-tools" aria-label="الإعدادات" title="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.1" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.2v2.1M12 18.7v2.1M3.2 12h2.1M18.7 12h2.1M5.9 5.9l1.5 1.5M16.6 16.6l1.5 1.5M18.1 5.9l-1.5 1.5M7.4 16.6l-1.5 1.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
     </div>
   </header>
 
@@ -296,6 +293,17 @@
 <div class="panel-wrap" id="panel" hidden>
   <div class="panel" role="dialog" aria-modal="true" aria-label="أدوات الصفحة">
     <div class="panel-grip"></div>
+    <div class="panel-top">
+      <h2 class="panel-title">الإعدادات</h2>
+      <button type="button" class="panel-x" id="panel-x" aria-label="إغلاق">×</button>
+    </div>
+    <div class="panel-row" id="app-row">
+      <span class="panel-label">التطبيق على الشاشة<span class="panel-sub" id="app-sub">—</span></span>
+      <div class="panel-actions">
+        <button type="button" class="pill-btn" id="btn-install-panel">ثبّتي التطبيق</button>
+      </div>
+    </div>
+    <ol class="install-steps panel-steps" id="panel-steps"></ol>
     <div class="panel-row" id="photo-row">
       <span class="panel-label">صورة</span>
       <div class="panel-actions">
