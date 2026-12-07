@@ -103,6 +103,12 @@
       </svg>
       <span>اقريها لي</span>
       </button>
+      <button type="button" class="gear-btn" id="btn-search" aria-label="دوّري في الدفتر" title="دوّري في الدفتر">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <circle cx="10.8" cy="10.8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.7"/>
+          <path d="M15.4 15.4 L20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+      </button>
       <button type="button" class="gear-btn" id="btn-tools" aria-label="أدوات الصفحة" title="أدوات الصفحة">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <path d="M4 8.5h16M4 15.5h16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
@@ -192,6 +198,12 @@
       </div>
     </div>
     <div class="panel-row">
+      <span class="panel-label">نسخة مقروءة<span class="panel-sub">ملف نص عادي تقراه في أي مكان</span></span>
+      <div class="panel-actions">
+        <button type="button" class="pill-btn" id="btn-text-out">نزّلي TXT</button>
+      </div>
+    </div>
+    <div class="panel-row">
       <span class="panel-label">الأرقام السرية</span>
       <div class="panel-actions">
         <button type="button" class="pill-btn" id="btn-new-code">كود جديد</button>
@@ -229,6 +241,14 @@
 <input type="file" id="file-backup" accept=".noonbak,application/octet-stream" hidden>
 <input type="file" id="file-gal" accept="image/*" hidden>
 <input type="file" id="file-cam" accept="image/*" capture="environment" hidden>
+
+<div class="panel-wrap" id="search-wrap" hidden>
+  <div class="panel search-panel" role="dialog" aria-modal="true" aria-label="تدوير في الدفتر">
+    <div class="panel-grip"></div>
+    <input type="search" class="search-input" id="search-input" placeholder="دوّري بكلمة…" autocomplete="off" autocapitalize="off" spellcheck="false" dir="rtl" aria-label="كلمة البحث">
+    <div class="search-results" id="search-results"></div>
+  </div>
+</div>
 
 <div class="toast" id="toast" hidden></div>
 
