@@ -1228,3 +1228,133 @@ body.night .sw.on{outline-color:#e8bd72}
 /* الجلاكسي: الدوك على نفس لون الصفحة بدل البني */
 body[data-scene="galaxy"] .dock{background:linear-gradient(180deg, rgba(21,16,34,0) 0%, #151022 42%)}
 body[data-scene="galaxy"] .mic-label{color:#b9a6e0}
+
+/* ================= الدخلة (سِتر) ================= */
+
+#splash{
+  position:fixed;
+  inset:0;
+  z-index:90;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#243a72;
+  transition:opacity .55s ease;
+}
+#splash.gone{opacity:0;pointer-events:none}
+.sp-sky{
+  position:absolute;
+  inset:0;
+  background:
+    radial-gradient(58% 38% at 18% 14%, rgba(255,214,102,.75), rgba(255,214,102,0) 70%),
+    radial-gradient(52% 44% at 86% 22%, rgba(120,200,255,.80), rgba(120,200,255,0) 72%),
+    radial-gradient(56% 42% at 12% 78%, rgba(120,225,165,.65), rgba(120,225,165,0) 72%),
+    radial-gradient(50% 40% at 84% 84%, rgba(255,138,150,.60), rgba(255,138,150,0) 72%),
+    radial-gradient(70% 50% at 50% 50%, rgba(255,255,255,.35), rgba(255,255,255,0) 70%),
+    linear-gradient(165deg,#2a4a8f 0%,#3b4f9e 42%,#5b4b96 100%);
+}
+.sp-stars{
+  position:absolute;
+  inset:0;
+  background-image:radial-gradient(#fff 1.3px, transparent 1.4px), radial-gradient(#ffe9a8 1.1px, transparent 1.2px);
+  background-size:96px 96px, 53px 53px;
+  background-position:0 0, 26px 33px;
+  opacity:.8;
+  animation:twinkle 3.4s ease-in-out infinite;
+}
+@keyframes twinkle{0%,100%{opacity:.5}50%{opacity:1}}
+.sp-mark{
+  position:relative;
+  z-index:2;
+  text-align:center;
+  transform:translateY(-6vh);
+  animation:spRise .9s cubic-bezier(.2,.7,.3,1) both;
+}
+.sp-name{
+  margin:0;
+  font-family:var(--display);
+  font-size:76px;
+  line-height:1;
+  color:#fff;
+  text-shadow:0 0 18px rgba(255,228,150,.85), 0 0 48px rgba(150,200,255,.6), 0 2px 0 rgba(60,30,90,.25);
+}
+.sp-rule{
+  width:64px;height:2px;
+  margin:14px auto 12px;
+  background:linear-gradient(90deg, rgba(255,255,255,0), #ffe9a8, rgba(255,255,255,0));
+}
+.sp-tag{
+  margin:0;
+  font-family:var(--sans);
+  font-size:15px;
+  color:rgba(255,255,255,.92);
+}
+.sp-garden{
+  position:absolute;
+  left:0;right:0;bottom:0;
+  width:100%;height:170px;
+  z-index:1;
+  animation:spSway 5s ease-in-out infinite;
+}
+@keyframes spRise{from{opacity:0;transform:translateY(6vh) scale(.96)}to{opacity:1;transform:translateY(-6vh) scale(1)}}
+@keyframes spSway{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@media (prefers-reduced-motion: reduce){
+  .sp-stars,.sp-garden,.sp-mark{animation:none}
+}
+
+/* ================= التثبيت على الشاشة ================= */
+
+.install-panel{padding-bottom:18px}
+.install-title{
+  margin:6px 0 6px;
+  font-family:var(--display);
+  font-size:24px;
+  color:var(--ink);
+  text-align:center;
+}
+.install-sub{
+  margin:0 0 14px;
+  font-family:var(--sans);
+  font-size:13.5px;
+  color:var(--ink-2);
+  text-align:center;
+  line-height:1.75;
+}
+.install-steps{list-style:none;margin:0 0 16px;padding:0}
+.install-steps li{
+  display:flex;
+  gap:10px;
+  align-items:flex-start;
+  padding:11px 0;
+  border-top:1px solid rgba(120,90,60,.12);
+  font-family:var(--sans);
+  font-size:14px;
+  color:var(--ink);
+  line-height:1.8;
+}
+.install-steps li:first-child{border-top:0}
+.install-steps .n{
+  flex:none;
+  width:24px;height:24px;
+  border-radius:50%;
+  background:rgba(141,31,42,.10);
+  color:var(--red);
+  font-family:var(--display);
+  font-size:14px;
+  display:flex;align-items:center;justify-content:center;
+  margin-top:3px;
+}
+.share-ico{width:17px;height:17px;vertical-align:-3px;color:var(--red)}
+.install-ok{display:block;width:100%;text-align:center}
+
+/* اللوحات بتفضل ورق فاتح، فالكلام جواها يفضل حبر غامق في كل الأوضاع */
+.panel{
+  --ink:#2b1a12;
+  --ink-2:#6f5a49;
+  --ink-3:#a08a76;
+  --red:#8d1f2a;
+  --gold:#b8934a;
+  --green:#1f5040;
+  color:#2b1a12;
+}
