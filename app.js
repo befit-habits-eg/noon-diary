@@ -1728,6 +1728,11 @@
     return 'other';
   }
 
+  function inAppBrowser() {
+    const ua = navigator.userAgent || '';
+    return /(FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Line\/|Snapchat|MicroMessenger|Twitter|; wv\)|GSA\/)/i.test(ua);
+  }
+
   function isStandalone() {
     if (window.navigator.standalone === true) return true;
     try {
@@ -1765,27 +1770,52 @@
   }
 
   function renderInstall() {
-    const host = $('#install-steps');
-    if (!host) return;
-    host.replaceChildren();
-    installSteps().forEach(function (txt, i) {
-      const li = document.createElement('li');
-      const n = el('span', 'n');
-      n.textContent = arDigits(i + 1);
-      const t = el('span', 't');
-      t.innerHTML = txt;
-      li.appendChild(n);
-      li.appendChild(t);
-      host.appendChild(li);
+    const webview = inAppBrowser();
+    const steps = webview ? [] : installSteps();
+    const hosts = [$('#install-steps'), $('#panel-steps')];
+    hosts.forEach(function (host) {
+      if (!host) return;
+      host.replaceChildren();
+      host.hidden = webview;
+      steps.forEach(function (txt, i) {
+        const li = document.createElement('li');
+        const n = el('span', 'n');
+        n.textContent = arDigits(i + 1);
+        const t = el('span', 't');
+        t.innerHTML = txt;
+        li.appendChild(n);
+        li.appendChild(t);
+        host.appendChild(li);
+      });
     });
+
     const sub = document.querySelector('.install-sub');
     if (sub) {
-      sub.textContent = deviceKind() === 'android'
-        ? 'من كروم: بضغطة واحدة على الشاشة الرئيسية، من غير ما تدوري على اللينك كل مرة.'
-        : 'عشان تفتحيه بضغطة واحدة، من غير ما تدوري على اللينك كل مرة.';
+      sub.textContent = webview
+        ? 'المتصفح اللي فاتحاه دلوقتي مش بيدعم التثبيت. افتحي اللينك في كروم أو سفاري.'
+        : (deviceKind() === 'android'
+          ? 'من كروم: بضغطة واحدة على الشاشة الرئيسية، من غير ما تدوري على اللينك كل مرة.'
+          : 'عشان تفتحيه بضغطة واحدة، من غير ما تدوري على اللينك كل مرة.');
     }
+    const title = document.querySelector('.install-title');
+    if (title) title.textContent = webview ? 'افتحي «سِتر» في كروم' : 'خلّي «سِتر» على الشاشة';
     const go = $('#install-go');
-    if (go) go.hidden = !deferredPrompt;
+    if (go) go.hidden = webview || !deferredPrompt;
+
+    const psub = $('#app-sub');
+    if (psub) {
+      psub.textContent = isStandalone()
+        ? 'التطبيق متثبت على الشاشة.'
+        : (webview
+          ? 'المتصفح ده (واتساب/إنستجرام) مش بيدعم التثبيت. افتحي اللينك في كروم.'
+          : (deviceKind() === 'android'
+            ? 'من كروم: النقط التلاتة ⋮ ← «إضافة إلى الشاشة الرئيسية».'
+            : (deviceKind() === 'ios'
+              ? 'من سفاري: زرار المشاركة ← «إضافة إلى الشاشة الرئيسية».'
+              : 'من المتصفح: «تثبيت» أو «إضافة إلى الشاشة الرئيسية».')));
+    }
+    const pbtn = $('#btn-install-panel');
+    if (pbtn) pbtn.hidden = webview || isStandalone();
   }
 
   function updateInstallButtons() {
@@ -1886,16 +1916,19 @@
 
   /* ---------------- لوحة الأدوات ---------------- */
 
-  function openPanel() {
+  function openPanel(fromHome) {
     const ph = state.current && state.current.photo;
-    $('#place-row').hidden = !ph;
-    $('#btn-photo-del').hidden = !ph;
-    $('#photo-row').hidden = state.viewDate !== state.today;
-    if (ph) {
+    $('#photo-row').hidden = !!fromHome || state.viewDate !== state.today;
+    $('#place-row').hidden = !ph || !!fromHome;
+    $('#btn-photo-del').hidden = !ph || !!fromHome;
+    renderInstall();
+    if (ph && !fromHome) {
       $('#btn-place-top').classList.toggle('on', (ph.placement || 'top') === 'top');
       $('#btn-place-side').classList.toggle('on', ph.placement === 'side');
     }
-    $('#panel').hidden = false;
+    const p = $('#panel');
+    p.hidden = false;
+    p.scrollTop = 0;
   }
 
   function closePanel() {
@@ -1903,7 +1936,10 @@
   }
 
   function bindPanel() {
-    $('#btn-tools').addEventListener('click', openPanel);
+    $('#btn-tools').addEventListener('click', function () { openPanel(false); });
+    $('#btn-settings-home').addEventListener('click', function () { openPanel(true); });
+    $('#panel-x').addEventListener('click', closePanel);
+    $('#btn-install-panel').addEventListener('click', function () { closePanel(); installTap(); });
     $('#btn-photo-del').addEventListener('click', function () {
       closePanel();
       askDeletePhoto();
