@@ -997,3 +997,32 @@ body.night .leaf.frame-green::after{border-color:rgba(90,160,130,.55);box-shadow
   border-radius:99px;
   cursor:pointer;
 }
+
+.lock-nudge{
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  max-width:330px;
+  margin:16px auto 0;
+  padding:12px 14px;
+  border-radius:12px;
+  background:rgba(184,147,74,.13);
+  border:1px solid rgba(184,147,74,.42);
+  font-family:var(--sans);
+  font-size:12.5px;
+  line-height:1.7;
+  color:var(--ink-2);
+  text-align:right;
+}
+.lock-nudge[hidden]{display:none}
+.nudge-x{
+  appearance:none;
+  background:transparent;
+  border:0;
+  color:var(--ink-3);
+  font-size:18px;
+  line-height:1;
+  padding:0 2px;
+  cursor:pointer;
+  flex:none;
+}
