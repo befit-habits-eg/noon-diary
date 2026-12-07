@@ -1783,6 +1783,137 @@
     });
   }
 
+  /* ---------------- البحث ---------------- */
+
+  function normAr(v) {
+    return (v || '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/[ىی]/g, 'ي').toLowerCase();
+  }
+
+  function closeSearch() {
+    const w = $('#search-wrap');
+    if (w) w.hidden = true;
+  }
+
+  function openSearch() {
+    const w = $('#search-wrap');
+    if (!w) return;
+    w.hidden = false;
+    const inp = $('#search-input');
+    inp.value = '';
+    $('#search-results').replaceChildren();
+    setTimeout(function () { try { inp.focus(); } catch (e) {} }, 80);
+  }
+
+  function renderSearch(q) {
+    const box = $('#search-results');
+    box.replaceChildren();
+    const needle = normAr(q.trim());
+    if (needle.length < 2) return;
+    const keys = Array.from(state.pages.keys()).sort().reverse();
+    let hits = 0;
+    for (const k of keys) {
+      const d = state.pages.get(k) || {};
+      const text = d.text || '';
+      const hay = normAr(text + ' ' + (d.moods || []).join(' '));
+      const at = hay.indexOf(needle);
+      if (at < 0) continue;
+      hits += 1;
+      const row = el('button', 'search-hit');
+      row.type = 'button';
+      const dt = el('span', 'search-date');
+      dt.textContent = prettyDate(k);
+      const sn = el('span', 'search-snip');
+      if (at >= 0 && text) {
+        const start = Math.max(0, at - 30);
+        const end = Math.min(text.length, at + needle.length + 50);
+        const before = (start > 0 ? '… ' : '') + text.slice(start, at);
+        const mid = text.slice(at, at + needle.length);
+        const after = text.slice(at + needle.length, end) + (end < text.length ? ' …' : '');
+        sn.appendChild(document.createTextNode(before));
+        const b = el('b');
+        b.textContent = mid;
+        sn.appendChild(b);
+        sn.appendChild(document.createTextNode(after));
+      } else {
+        sn.textContent = (d.moods || []).join('، ');
+      }
+      row.appendChild(dt);
+      row.appendChild(sn);
+      row.addEventListener('click', function () {
+        closeSearch();
+        if (state.viewDate !== k) go(k);
+      });
+      box.appendChild(row);
+      if (hits >= 40) break;
+    }
+    if (!hits) {
+      const p = el('p', 'search-empty');
+      p.textContent = 'مفيش صفحة فيها الكلمة دي.';
+      box.appendChild(p);
+    }
+  }
+
+  function bindSearch() {
+    const btn = $('#btn-search');
+    if (btn) btn.addEventListener('click', openSearch);
+    const w = $('#search-wrap');
+    if (w) w.addEventListener('click', function (e) { if (e.target === w) closeSearch(); });
+    const inp = $('#search-input');
+    if (inp) {
+      let t = null;
+      inp.addEventListener('input', function () {
+        if (t) clearTimeout(t);
+        t = setTimeout(function () { renderSearch(inp.value); }, 140);
+      });
+    }
+  }
+
+  /* ---------------- تصدير نص عادي ---------------- */
+
+  async function exportText() {
+    await saveNow();
+    const keys = Array.from(state.pages.keys()).sort();
+    if (!keys.length) { toast('لسه مفيش كلام في الدفتر.'); return; }
+    const out = ['مذكرات نون', ''];
+    for (const k of keys) {
+      const d = state.pages.get(k) || {};
+      out.push(prettyDate(k));
+      if (d.moods && d.moods.length) out.push('المشاعر: ' + d.moods.join('، '));
+      const bits = [];
+      if (d.photo) bits.push('صورة');
+      if (d.audios && d.audios.length) bits.push(arDigits(d.audios.length) + ' تسجيل صوتي');
+      if (bits.length) out.push('[' + bits.join(' · ') + ']');
+      out.push('');
+      if (d.text) out.push(d.text.trim());
+      out.push('');
+      out.push('— — —');
+      out.push('');
+    }
+    const name = 'noon-diary-' + dayKey() + '.txt';
+    const blob = new Blob([out.join('\n')], { type: 'text/plain;charset=utf-8' });
+    const file = new File([blob], name, { type: 'text/plain' });
+    let done = false;
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: 'مذكرات نون' });
+        done = true;
+      } catch (e) {
+        if (e && e.name === 'AbortError') done = true;
+      }
+    }
+    if (!done) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 6000);
+    }
+    toast('الملف طلع. تقدر تقراه في أي مكان.');
+  }
+
   /* ---------------- الإقلاع ---------------- */
 
   async function boot() {
@@ -1810,6 +1941,9 @@
 
     bindPanel();
     bindBackup();
+    bindSearch();
+    const tx = $('#btn-text-out');
+    if (tx) tx.addEventListener('click', function () { closePanel(); exportText(); });
 
     const fr = $('#btn-forgot');
     if (fr) fr.addEventListener('click', forgotPin);
