@@ -1,5 +1,5 @@
 'use strict';
-/* مذكرات نون — دفتر ليلي، كل حاجة على الموبايل، مفيش شبكة. */
+/* سِتر — دفتر ليلي، كل حاجة على الموبايل، مفيش شبكة. */
 
 (function () {
   /* ---------------- قاعدة البيانات ---------------- */
@@ -516,6 +516,7 @@
     state.today = dayKey();
     await loadPages();
     await loadLook();
+    maybeInstall();
     state.viewDate = state.today;
     show('screen-page');
     refreshDates();
@@ -1490,6 +1491,47 @@
     await idbPut('meta', { key: 'scene', value: s });
   }
 
+  /* ---------------- الدخلة ---------------- */
+
+  function bootSplash() {
+    const s = document.getElementById('splash');
+    if (!s) return;
+    let done = false;
+    const hide = function () {
+      if (done) return;
+      done = true;
+      s.classList.add('gone');
+      setTimeout(function () { s.style.display = 'none'; }, 800);
+    };
+    setTimeout(hide, 2700);
+    s.addEventListener('click', hide);
+  }
+
+  /* ---------------- التثبيت على الشاشة ---------------- */
+
+  async function closeInstall() {
+    const w = $('#install-wrap');
+    if (w) w.hidden = true;
+    try { await idbPut('meta', { key: 'installSeen', value: true }); } catch (e) {}
+  }
+
+  async function maybeInstall() {
+    try {
+      const seen = await idbGet('meta', 'installSeen');
+      if (seen && seen.value) return;
+      const standalone = (window.navigator.standalone === true) ||
+        (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+      if (standalone) {
+        await idbPut('meta', { key: 'installSeen', value: true });
+        return;
+      }
+      setTimeout(function () {
+        const w = $('#install-wrap');
+        if (w) w.hidden = false;
+      }, 1500);
+    } catch (e) {}
+  }
+
   function autoNight() {
     const h = new Date().getHours();
     return h >= 18 || h < 5;
@@ -1745,7 +1787,7 @@
       let done = false;
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         try {
-          await navigator.share({ files: [file], title: 'نسخة مذكرات نون' });
+          await navigator.share({ files: [file], title: 'نسخة سِتر' });
           done = true;
         } catch (e) {
           if (e && e.name === 'AbortError') done = true;
@@ -1926,7 +1968,7 @@
     await saveNow();
     const keys = Array.from(state.pages.keys()).sort();
     if (!keys.length) { toast('لسه مفيش كلام في الدفتر.'); return; }
-    const out = ['مذكرات نون', ''];
+    const out = ['سِتر', ''];
     for (const k of keys) {
       const d = state.pages.get(k) || {};
       out.push(prettyDate(k));
@@ -1947,7 +1989,7 @@
     let done = false;
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       try {
-        await navigator.share({ files: [file], title: 'مذكرات نون' });
+        await navigator.share({ files: [file], title: 'سِتر' });
         done = true;
       } catch (e) {
         if (e && e.name === 'AbortError') done = true;
@@ -1992,6 +2034,13 @@
     $('#btn-read').addEventListener('click', readPage);
 
     bindPanel();
+    bootSplash();
+    const iw = $('#install-wrap');
+    if (iw) {
+      iw.addEventListener('click', function (e) { if (e.target === iw) closeInstall(); });
+      const iok = $('#install-ok');
+      if (iok) iok.addEventListener('click', closeInstall);
+    }
     bindBackup();
     bindSearch();
     const tx = $('#btn-text-out');
