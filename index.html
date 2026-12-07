@@ -67,6 +67,11 @@
 
     <div class="keypad" id="lock-keypad"></div>
 
+    <div class="lock-nudge" id="lock-nudge" hidden>
+      <span>بقالك أكتر من أسبوعين من غير نسخة احتياطية. افتحي الدفتر وخدي نسخة من لوحة الأدوات.</span>
+      <button type="button" class="nudge-x" id="nudge-x" aria-label="إخفاء">×</button>
+    </div>
+
     <button type="button" class="link-btn" id="btn-forgot">نسيت الأرقام؟</button>
 
     <p class="hint">بتتقفل لوحدها لما تسيبي الموبايل شوية.</p>
@@ -189,6 +194,7 @@
     <div class="panel-row">
       <span class="panel-label">الأرقام السرية</span>
       <div class="panel-actions">
+        <button type="button" class="pill-btn" id="btn-new-code">كود جديد</button>
         <button type="button" class="pill-btn" id="btn-change-pin">تغيير</button>
       </div>
     </div>
