@@ -831,6 +831,9 @@ body.night .love-mark{color:#e8bd72;opacity:.6}
 .panel-wrap[hidden]{display:none}
 .panel{
   width:100%;
+  max-height:88vh;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
   background:linear-gradient(180deg,#fdf7e8,#f3e6cd);
   border-radius:20px 20px 0 0;
   box-shadow:0 -20px 50px -30px rgba(30,10,5,.95), inset 0 1px 0 rgba(255,255,255,.6);
