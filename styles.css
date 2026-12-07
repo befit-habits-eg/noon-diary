@@ -230,6 +230,7 @@ body::before{
 .key:active{transform:scale(.95);background:linear-gradient(180deg,#f3e3c7,#e8d3ae)}
 .key.ghost{background:transparent;border-color:transparent;box-shadow:none;font-size:13.5px;color:var(--ink-2)}
 .key.ghost:active{transform:scale(.92)}
+.keypad .key[data-digit="0"]{font-size:42px;line-height:1}
 
 .notice{
   width:min(360px,90vw);
@@ -612,6 +613,28 @@ body::before{
 }
 .btn-ghost{background:transparent;border-color:rgba(120,90,60,.3);color:var(--ink-2)}
 .btn-danger{background:var(--red);color:#fff5e8;border-color:var(--red-2)}
+
+.pass-input{
+  display:block;
+  width:100%;
+  box-sizing:border-box;
+  margin:0 0 10px;
+  padding:12px 14px;
+  border-radius:12px;
+  border:1px solid rgba(120,90,60,.35);
+  background:#fffaf0;
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:17px;
+  letter-spacing:.08em;
+  text-align:center;
+  direction:ltr;
+}
+.pass-input:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px rgba(176,42,30,.12)}
+.pass-note{font-family:var(--sans);font-size:12.5px;line-height:1.65;color:var(--ink-3);margin:0 0 12px;text-align:center}
+#pass-err{margin:-2px 0 10px}
+#pass-ask{place-items:start center;padding-top:14vh}
+#pass-ask .confirm-box{width:min(340px,100%)}
 
 .toast{
   position:fixed;
