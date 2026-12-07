@@ -1,6 +1,6 @@
 /* مذكرات نون — خدمة الأوفلاين. كل الملفات محلية، مفيش أي طلب برة. */
 
-const CACHE = 'noon-diary-v4';
+const CACHE = 'noon-diary-v5';
 const ASSETS = [
   './',
   './index.html',
@@ -17,8 +17,8 @@ const ASSETS = [
   './fonts/amiri-700-lat.woff2',
   './fonts/mirza-700-ar.woff2',
   './fonts/mirza-700-lat.woff2',
-  './icons/icon.svg',
-  './icons/icon-180.png'
+  './icons/icon-1024.png',
+  './icons/icon-60.png'
 ];
 
 self.addEventListener('install', (event) => {
