@@ -1224,3 +1224,7 @@ body.night .sw.on{outline-color:#e8bd72}
 .panel-row.stack .frames{gap:6px}
 .panel-row.stack .swatch{width:34px;height:34px}
 .scene-chip{font-size:12px;padding:6px 10px 7px}
+
+/* الجلاكسي: الدوك على نفس لون الصفحة بدل البني */
+body[data-scene="galaxy"] .dock{background:linear-gradient(180deg, rgba(21,16,34,0) 0%, #151022 42%)}
+body[data-scene="galaxy"] .mic-label{color:#b9a6e0}
