@@ -1818,3 +1818,39 @@ body[data-scene="galaxy"] .mood.on{
   text-shadow:none;
   font-weight:600;
 }
+
+/* ================= زر الإعدادات + لوحة الإعدادات ================= */
+
+.home-btns{display:flex;align-items:center;gap:8px;flex:none}
+.home-gear{
+  appearance:none;
+  flex:none;
+  width:40px;height:40px;
+  display:grid;place-items:center;
+  border-radius:999px;
+  border:1px solid rgba(255,255,255,.45);
+  background:rgba(16,26,62,.5);
+  color:#fff;
+  cursor:pointer;
+  -webkit-backdrop-filter:blur(4px);
+  backdrop-filter:blur(4px);
+}
+.home-gear svg{width:19px;height:19px}
+.home-gear:active{transform:scale(.96)}
+
+.panel-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 0 8px}
+.panel-title{margin:0;font-family:var(--display);font-size:20px;color:var(--ink)}
+.panel-x{
+  appearance:none;
+  width:34px;height:34px;
+  border-radius:999px;
+  border:1px solid rgba(120,90,60,.25);
+  background:rgba(255,250,238,.8);
+  color:var(--ink-2);
+  font-size:19px;
+  line-height:1;
+  cursor:pointer;
+}
+.panel-steps{margin:2px 0 8px}
+.panel-steps li{font-size:13.5px;padding:8px 0}
+.panel-steps .n{width:20px;height:20px;font-size:11px}
