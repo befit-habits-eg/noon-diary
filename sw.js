@@ -1,6 +1,6 @@
 /* مذكرات نون — خدمة الأوفلاين. كل الملفات محلية، مفيش أي طلب برة. */
 
-const CACHE = 'noon-diary-v7';
+const CACHE = 'noon-diary-v8';
 const ASSETS = [
   './',
   './index.html',
