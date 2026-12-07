@@ -296,11 +296,12 @@
 <div class="panel-wrap" id="panel" hidden>
   <div class="panel" role="dialog" aria-modal="true" aria-label="أدوات الصفحة">
     <div class="panel-grip"></div>
-    <div class="panel-row">
+    <div class="panel-row" id="photo-row">
       <span class="panel-label">صورة</span>
       <div class="panel-actions">
         <button type="button" class="pill-btn" id="btn-photo-gal">من الجاليري</button>
         <button type="button" class="pill-btn" id="btn-photo-cam">كاميرا</button>
+        <button type="button" class="pill-btn danger" id="btn-photo-del" hidden>امسحي الصورة</button>
       </div>
     </div>
     <div class="panel-row" id="place-row" hidden>
@@ -319,6 +320,25 @@
         <button type="button" class="sw" data-t="green" aria-label="أخضر"></button>
         <button type="button" class="sw" data-t="rose" aria-label="وردي"></button>
         <button type="button" class="sw" data-t="sand" aria-label="رملي"></button>
+      </div>
+    </div>
+    <div class="panel-row">
+      <span class="panel-label">شكل لوحة الكتابة<span class="panel-sub">المساحة اللي بتكتبي فيها</span></span>
+      <div class="scenes" id="pads">
+        <button type="button" class="scene-chip" data-p="plain">سادة</button>
+        <button type="button" class="scene-chip" data-p="round">مدورة</button>
+        <button type="button" class="scene-chip" data-p="square">مستقيمة</button>
+        <button type="button" class="scene-chip" data-p="shadow">بظل</button>
+      </div>
+    </div>
+    <div class="panel-row">
+      <span class="panel-label">لون اللوحة<span class="panel-sub">لون لوحة الكتابة لوحدها</span></span>
+      <div class="frames" id="padcolors">
+        <button type="button" class="sw psw" data-pc="paper" aria-label="ورقي"></button>
+        <button type="button" class="sw psw" data-pc="white" aria-label="أبيض"></button>
+        <button type="button" class="sw psw" data-pc="rose" aria-label="وردي"></button>
+        <button type="button" class="sw psw" data-pc="mint" aria-label="نعناعي"></button>
+        <button type="button" class="sw psw" data-pc="ink" aria-label="ليلي"></button>
       </div>
     </div>
     <div class="panel-row">
@@ -367,6 +387,12 @@
       <div class="panel-actions">
         <button type="button" class="pill-btn" id="btn-new-code">كود جديد</button>
         <button type="button" class="pill-btn" id="btn-change-pin">تغيير</button>
+      </div>
+    </div>
+    <div class="panel-row">
+      <span class="panel-label">امسحي<span class="panel-sub">النوت كله، مش هيرجع تاني</span></span>
+      <div class="panel-actions">
+        <button type="button" class="pill-btn danger" id="btn-del-page">امسحي النوت</button>
       </div>
     </div>
     <div class="panel-row">
