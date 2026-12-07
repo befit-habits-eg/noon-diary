@@ -1631,16 +1631,127 @@
     try { await idbPut('meta', { key: 'installSeen', value: true }); } catch (e) {}
   }
 
+  let deferredPrompt = null;
+
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    updateInstallButtons();
+    renderInstall();
+  });
+
+  window.addEventListener('appinstalled', function () {
+    deferredPrompt = null;
+    updateInstallButtons();
+    closeInstall();
+  });
+
+  function deviceKind() {
+    const ua = navigator.userAgent || '';
+    const touchMac = (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (/iPad|iPhone|iPod/.test(ua) || touchMac) return 'ios';
+    if (/Android/i.test(ua)) return 'android';
+    return 'other';
+  }
+
+  function isStandalone() {
+    if (window.navigator.standalone === true) return true;
+    try {
+      if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true;
+      if (window.matchMedia && window.matchMedia('(display-mode: fullscreen)').matches) return true;
+      if (window.matchMedia && window.matchMedia('(display-mode: minimal-ui)').matches) return true;
+    } catch (e) {}
+    return false;
+  }
+
+  const SHARE_ICON = '<svg viewBox="0 0 24 24" class="share-ico" aria-hidden="true" focusable="false"><path d="M12 3v11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8 7l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 11H4.5v9.5h15V11H18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const DOTS_ICON = '<svg viewBox="0 0 24 24" class="share-ico" aria-hidden="true" focusable="false"><circle cx="12" cy="5" r="1.9" fill="currentColor"/><circle cx="12" cy="12" r="1.9" fill="currentColor"/><circle cx="12" cy="19" r="1.9" fill="currentColor"/></svg>';
+
+  function installSteps() {
+    const kind = deviceKind();
+    if (kind === 'ios') {
+      return [
+        'دوسي على زرار المشاركة في سفاري ' + SHARE_ICON + ' (المربع اللي طالع منه سهم لفوق).',
+        'اختاري «إضافة إلى الشاشة الرئيسية».',
+        'دوسي «إضافة».'
+      ];
+    }
+    if (kind === 'android') {
+      return [
+        'دوسي على النقط التلاتة ' + DOTS_ICON + ' فوق في يمين المتصفح.',
+        'اختاري «إضافة إلى الشاشة الرئيسية» (أو «تثبيت التطبيق» لو دي اللي ظاهرة).',
+        'دوسي «إضافة».'
+      ];
+    }
+    return [
+      'دوسي على النقط التلاتة ' + DOTS_ICON + ' فوق في المتصفح.',
+      'اختاري «تثبيت» أو «إضافة إلى الشاشة الرئيسية».',
+      'دوسي «تثبيت».'
+    ];
+  }
+
+  function renderInstall() {
+    const host = $('#install-steps');
+    if (!host) return;
+    host.replaceChildren();
+    installSteps().forEach(function (txt, i) {
+      const li = document.createElement('li');
+      const n = el('span', 'n');
+      n.textContent = arDigits(i + 1);
+      const t = el('span', 't');
+      t.innerHTML = txt;
+      li.appendChild(n);
+      li.appendChild(t);
+      host.appendChild(li);
+    });
+    const sub = document.querySelector('.install-sub');
+    if (sub) {
+      sub.textContent = deviceKind() === 'android'
+        ? 'من كروم: بضغطة واحدة على الشاشة الرئيسية، من غير ما تدوري على اللينك كل مرة.'
+        : 'عشان تفتحيه بضغطة واحدة، من غير ما تدوري على اللينك كل مرة.';
+    }
+    const go = $('#install-go');
+    if (go) go.hidden = !deferredPrompt;
+  }
+
+  function updateInstallButtons() {
+    const hide = isStandalone();
+    document.querySelectorAll('.install-btn').forEach(function (b) {
+      b.hidden = hide;
+    });
+  }
+
+  function openInstallSheet() {
+    renderInstall();
+    const w = $('#install-wrap');
+    if (w) w.hidden = false;
+  }
+
+  async function installTap() {
+    if (deferredPrompt) {
+      const p = deferredPrompt;
+      deferredPrompt = null;
+      try {
+        const r = p.prompt();
+        if (r && typeof r.catch === 'function') r.catch(function () { openInstallSheet(); });
+      } catch (e) { openInstallSheet(); }
+      updateInstallButtons();
+      renderInstall();
+      return;
+    }
+    openInstallSheet();
+  }
+
   async function maybeInstall() {
     try {
-      const seen = await idbGet('meta', 'installSeen');
-      if (seen && seen.value) return;
-      const standalone = (window.navigator.standalone === true) ||
-        (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
-      if (standalone) {
+      updateInstallButtons();
+      if (isStandalone()) {
         await idbPut('meta', { key: 'installSeen', value: true });
         return;
       }
+      const seen = await idbGet('meta', 'installSeen');
+      if (seen && seen.value) return;
+      renderInstall();
       setTimeout(function () {
         const w = $('#install-wrap');
         if (w) w.hidden = false;
@@ -2157,6 +2268,16 @@
       iw.addEventListener('click', function (e) { if (e.target === iw) closeInstall(); });
       const iok = $('#install-ok');
       if (iok) iok.addEventListener('click', closeInstall);
+      const igo = $('#install-go');
+      if (igo) igo.addEventListener('click', async function () {
+        if (!deferredPrompt) { closeInstall(); return; }
+        await installTap();
+        closeInstall();
+      });
+      document.querySelectorAll('.install-btn').forEach(function (b) {
+        b.addEventListener('click', installTap);
+      });
+      updateInstallButtons();
     }
     bindBackup();
     bindSearch();
