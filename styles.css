@@ -1026,3 +1026,37 @@ body.night .leaf.frame-green::after{border-color:rgba(90,160,130,.55);box-shadow
   cursor:pointer;
   flex:none;
 }
+
+/* البحث */
+.search-panel{max-height:86vh;display:flex;flex-direction:column}
+.search-input{
+  width:100%;
+  box-sizing:border-box;
+  margin:2px 0 10px;
+  padding:12px 14px;
+  border-radius:12px;
+  border:1px solid rgba(120,90,60,.3);
+  background:#fffaf0;
+  color:var(--ink);
+  font-family:var(--naskh);
+  font-size:17px;
+}
+.search-input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(184,147,74,.18)}
+.search-results{overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:60px}
+.search-hit{
+  display:block;
+  width:100%;
+  text-align:right;
+  appearance:none;
+  background:transparent;
+  border:0;
+  border-top:1px solid rgba(120,90,60,.12);
+  padding:11px 2px;
+  cursor:pointer;
+  font-family:var(--sans);
+}
+.search-hit:first-child{border-top:0}
+.search-date{display:block;font-family:var(--display);font-size:15px;color:var(--red);margin-bottom:3px}
+.search-snip{display:block;font-size:13.5px;line-height:1.7;color:var(--ink-2)}
+.search-snip b{color:var(--ink);background:rgba(184,147,74,.22);border-radius:3px;padding:0 2px}
+.search-empty{font-family:var(--sans);font-size:13.5px;color:var(--ink-3);text-align:center;padding:22px 0;margin:0}
