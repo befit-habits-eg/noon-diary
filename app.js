@@ -113,6 +113,8 @@
 
   const state = {
     key: null,
+    dekRaw: null,
+    autoLock: 0,
     today: dayKey(),
     pages: new Map(),   // date -> {text, audios:[{id,mime,dur,at}]}
     dates: [],
@@ -136,7 +138,7 @@
   /* ---------------- شاشات ---------------- */
 
   function show(id) {
-    ['screen-setup', 'screen-lock', 'screen-page'].forEach(function (s) {
+    ['screen-setup', 'screen-lock', 'screen-page', 'screen-code'].forEach(function (s) {
       const n = document.getElementById(s);
       if (n) n.hidden = s !== id;
     });
@@ -237,17 +239,65 @@
     }
     const pin = pinBuf;
     pinBuf = '';
-    await createLock(pin);
+    if (setupPurpose === 'change') await changePin(pin);
+    else await createLock(pin);
+  }
+
+  /* المفتاح اللي بيفتح البيانات (DEK) بيتخزن ملفوف مرتين: مرة بالأرقام، ومرة بكود الاسترجاع.
+     تغيير الأرقام بيلف نفس المفتاح من جديد، فالبيانات مش بتتعاد تشفيرها. */
+
+  const CODE_AB = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+
+  function newRecoveryCode() {
+    const a = crypto.getRandomValues(new Uint8Array(12));
+    let t = '';
+    for (let i = 0; i < 12; i++) t += CODE_AB[a[i] % CODE_AB.length];
+    return t.slice(0, 4) + '-' + t.slice(4, 8) + '-' + t.slice(8, 12);
+  }
+
+  function normCode(v) {
+    return (v || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+  }
+
+  function importDek(raw) {
+    return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
+  }
+
+  async function makeRecovery(dekRaw) {
+    const code = newRecoveryCode();
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const k = await deriveKey(normCode(code), salt);
+    const w = await seal(k, dekRaw);
+    await idbPut('meta', { key: 'recovery', salt: salt, iv: w.iv, ct: w.ct, at: Date.now() });
+    return code;
+  }
+
+  async function wrapPin(pin, dekRaw) {
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const k = await deriveKey(pin, salt);
+    const w = await seal(k, dekRaw);
+    await idbPut('meta', { key: 'lock', salt: salt, iv: w.iv, ct: w.ct, created: Date.now(), wrapped: true });
   }
 
   async function createLock(pin) {
-    const salt = crypto.getRandomValues(new Uint8Array(16));
-    const key = await deriveKey(pin, salt);
-    const check = await seal(key, 'noon-diary-ok');
-    await idbPut('meta', { key: 'lock', salt: salt, iv: check.iv, ct: check.ct, created: Date.now() });
+    const dekRaw = crypto.getRandomValues(new Uint8Array(32));
+    await wrapPin(pin, dekRaw);
     await idbPut('meta', { key: 'nights', value: 0 });
-    state.key = key;
-    await afterUnlock();
+    state.dekRaw = dekRaw;
+    state.key = await importDek(dekRaw);
+    const code = await makeRecovery(dekRaw);
+    showRecovery(code, afterUnlock);
+  }
+
+  function showRecovery(code, done) {
+    $('#code-value').textContent = code;
+    show('screen-code');
+    const btn = $('#code-done');
+    const handler = function () {
+      btn.removeEventListener('click', handler);
+      done();
+    };
+    btn.addEventListener('click', handler);
   }
 
   /* ---------------- القفل ---------------- */
@@ -284,9 +334,10 @@
     const rec = await idbGet('meta', 'lock');
     if (!rec) { initSetup(); return; }
     let key = null;
+    let plain = null;
     try {
       key = await deriveKey(pin, new Uint8Array(rec.salt));
-      await open_(key, rec.iv, rec.ct);
+      plain = await open_(key, rec.iv, rec.ct);
     } catch (e) {
       key = null;
     }
@@ -310,8 +361,111 @@
     }
     wrongTries = 0;
     say($('#lock-error'), '');
-    state.key = key;
-    await afterUnlock();
+    if (rec.wrapped) {
+      state.dekRaw = new Uint8Array(plain);
+      state.key = await importDek(state.dekRaw);
+      await afterUnlock();
+    } else {
+      /* دفتر قديم: البيانات نفسها مشفّرة بالأرقام. بنحوّله لمفتاح مستقل مرة واحدة. */
+      state.key = key;
+      state.dekRaw = null;
+      await afterUnlock();
+      await migrateToDek(pin);
+    }
+  }
+
+  async function migrateToDek(pin) {
+    try {
+      const dekRaw = crypto.getRandomValues(new Uint8Array(32));
+      const dek = await importDek(dekRaw);
+      const old = state.key;
+      const pages = await idbAll('pages');
+      for (const row of pages) {
+        const plain = await open_(old, row.iv, row.ct);
+        const w = await seal(dek, new Uint8Array(plain));
+        await idbPut('pages', { date: row.date, iv: w.iv, ct: w.ct, updated: row.updated });
+      }
+      for (const name of ['audio', 'photos']) {
+        const rows = await idbAll(name);
+        for (const row of rows) {
+          const plain = await open_(old, row.iv, row.ct);
+          const w = await seal(dek, new Uint8Array(plain));
+          const copy = Object.assign({}, row, { iv: w.iv, ct: w.ct });
+          await idbPut(name, copy);
+        }
+      }
+      await wrapPin(pin, dekRaw);
+      state.dekRaw = dekRaw;
+      state.key = dek;
+      await loadPages();
+      const code = await makeRecovery(dekRaw);
+      showRecovery(code, function () {
+        state.viewDate = state.today;
+        show('screen-page');
+        render(state.today, true);
+        updateHeader(state.today);
+        updateNav();
+      });
+    } catch (e) {
+      toast('حصلت مشكلة في تحديث الدفتر.');
+    }
+  }
+
+  let setupPurpose = 'new';
+  let afterPinChange = 'page';
+
+  function startPinChange() {
+    if (!state.dekRaw) { toast('مش متاح دلوقتي.'); return; }
+    setupPurpose = 'change';
+    afterPinChange = 'page';
+    initSetup();
+    $('#setup-instruction').textContent = 'اختاري ٤ أرقام جديدة.';
+  }
+
+  async function changePin(pin) {
+    await wrapPin(pin, state.dekRaw);
+    setupPurpose = 'new';
+    if (afterPinChange === 'recovery') {
+      afterPinChange = 'page';
+      const code = await makeRecovery(state.dekRaw);
+      showRecovery(code, async function () {
+        state.viewDate = state.today;
+        show('screen-page');
+        refreshDates();
+        render(state.today, true);
+        updateHeader(state.today);
+        updateNav();
+      });
+      return;
+    }
+    show('screen-page');
+    toast('الأرقام اتغيرت.');
+  }
+
+  async function forgotPin() {
+    const typed = await askPass({
+      title: 'كود الاسترجاع',
+      note: 'الكود اللي ظهرلك أول مرة، بالشكل XXXX-XXXX-XXXX.',
+      yes: 'افتحي الدفتر',
+      min: 8,
+      err: 'الكود ناقص.'
+    });
+    if (!typed) return;
+    const rec = await idbGet('meta', 'recovery');
+    if (!rec) { toast('مفيش كود استرجاع محفوظ على الجهاز ده.'); return; }
+    let dekRaw = null;
+    try {
+      const k = await deriveKey(normCode(typed), new Uint8Array(rec.salt));
+      dekRaw = new Uint8Array(await open_(k, rec.iv, rec.ct));
+    } catch (e) { dekRaw = null; }
+    if (!dekRaw || dekRaw.length !== 32) { toast('الكود غلط.'); return; }
+    state.dekRaw = dekRaw;
+    state.key = await importDek(dekRaw);
+    await loadPages();
+    setupPurpose = 'change';
+    afterPinChange = 'recovery';
+    initSetup();
+    $('#setup-instruction').textContent = 'الكود صح. اختاري أرقام جديدة للدفتر.';
   }
 
   async function afterUnlock() {
@@ -1043,6 +1197,7 @@
     state.photoUrls.forEach(function (u) { URL.revokeObjectURL(u); });
     state.photoUrls = new Map();
     state.key = null;
+    state.dekRaw = null;
     state.pages = new Map();
     state.current = null;
     state.viewDate = null;
@@ -1612,14 +1767,36 @@
 
     bindPanel();
     bindBackup();
+
+    const fr = $('#btn-forgot');
+    if (fr) fr.addEventListener('click', forgotPin);
+    const cp = $('#btn-change-pin');
+    if (cp) cp.addEventListener('click', function () { closePanel(); startPinChange(); });
+    const al = $('#autolock');
+    if (al) {
+      idbGet('meta', 'autolock').then(function (r) {
+        const v = r && typeof r.value === 'number' ? r.value : 0;
+        state.autoLock = v;
+        al.value = String(v);
+      });
+      al.addEventListener('change', async function () {
+        const v = parseInt(al.value, 10);
+        state.autoLock = v;
+        await idbPut('meta', { key: 'autolock', value: v });
+        toast(v < 0 ? 'القفل التلقائي اتقفل.' : 'تمام، هتقفل لوحدها.');
+      });
+    }
     bindGestures();
 
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) {
         saveNow();
         state.hiddenAt = Date.now();
-      } else if (state.hiddenAt && state.key && Date.now() - state.hiddenAt > 20000) {
-        lockNow();
+      } else if (state.hiddenAt && state.key) {
+        const mins = state.autoLock;
+        if (mins < 0) return;
+        const grace = mins === 0 ? 20000 : mins * 60000;
+        if (Date.now() - state.hiddenAt > grace) lockNow();
       }
     });
 
