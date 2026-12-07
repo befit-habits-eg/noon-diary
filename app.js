@@ -1349,6 +1349,242 @@
     });
   }
 
+  /* ---------------- النسخة الاحتياطية ---------------- */
+
+  const BK_ITER = 310000;
+
+  function b64(u8) {
+    let s = '';
+    for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+    return btoa(s);
+  }
+
+  function unb64(str) {
+    const bin = atob(str);
+    const u = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    return u;
+  }
+
+  function pack(v) {
+    if (v instanceof ArrayBuffer) return { t: 'ab', v: b64(new Uint8Array(v)) };
+    if (ArrayBuffer.isView(v)) return { t: 'u8', v: b64(new Uint8Array(v.buffer, v.byteOffset, v.byteLength)) };
+    if (Array.isArray(v)) return { t: 'a', v: v.map(pack) };
+    if (v && typeof v === 'object') {
+      const o = {};
+      for (const k in v) if (Object.prototype.hasOwnProperty.call(v, k)) o[k] = pack(v[k]);
+      return { t: 'o', v: o };
+    }
+    return v;
+  }
+
+  function unpack(v) {
+    if (Array.isArray(v)) return v.map(unpack);
+    if (v && typeof v === 'object' && typeof v.t === 'string') {
+      if (v.t === 'ab') return unb64(v.v).buffer;
+      if (v.t === 'u8') return unb64(v.v);
+      if (v.t === 'a') return v.v.map(unpack);
+      if (v.t === 'o') { const o = {}; for (const k in v.v) o[k] = unpack(v.v[k]); return o; }
+    }
+    return v;
+  }
+
+  async function bkDerive(pass, salt) {
+    const base = await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: salt, iterations: BK_ITER, hash: 'SHA-256' },
+      base,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['encrypt', 'decrypt']
+    );
+  }
+
+  function askPass(opts) {
+    return new Promise(function (res) {
+      const box = $('#pass-ask');
+      const inp = $('#pass-input');
+      const err = $('#pass-err');
+      $('#pass-title').textContent = opts.title;
+      $('#pass-note').textContent = opts.note || '';
+      $('#pass-yes').textContent = opts.yes || 'تمام';
+      inp.value = '';
+      err.textContent = '';
+      err.classList.remove('show');
+      box.hidden = false;
+      setTimeout(function () { try { inp.focus(); } catch (e) {} }, 80);
+      function finish(val) {
+        box.hidden = true;
+        inp.removeEventListener('keydown', onKey);
+        $('#pass-yes').removeEventListener('click', ok);
+        $('#pass-no').removeEventListener('click', no);
+        res(val);
+      }
+      function ok() {
+        const v = inp.value.trim();
+        if (v.length < (opts.min || 1)) {
+          err.textContent = opts.err || 'اكتبي الكلمة.';
+          err.classList.add('show');
+          return;
+        }
+        finish(v);
+      }
+      function no() { finish(null); }
+      function onKey(e) { if (e.key === 'Enter') { e.preventDefault(); ok(); } }
+      inp.addEventListener('keydown', onKey);
+      $('#pass-yes').addEventListener('click', ok);
+      $('#pass-no').addEventListener('click', no);
+    });
+  }
+
+  function askYes(text, yesLabel) {
+    return new Promise(function (res) {
+      let settled = false;
+      function finish(v) {
+        if (settled) return;
+        settled = true;
+        $('#confirm-no').removeEventListener('click', onNo);
+        res(v);
+      }
+      function onNo() { finish(false); }
+      $('#confirm-no').addEventListener('click', onNo);
+      confirmAsk(text, yesLabel, function () { finish(true); });
+    });
+  }
+
+  async function exportBackup() {
+    const pass = await askPass({
+      title: 'كلمة سر النسخة',
+      note: 'اختاري كلمة طويلة تفتكريها. الملف مش هيتفتح من غيرها، ومفيش استرجاع لكلمة السر.',
+      yes: 'كمّلي',
+      min: 8,
+      err: '٨ حروف على الأقل.'
+    });
+    if (!pass) return;
+    const again = await askPass({
+      title: 'تاني مرة',
+      note: 'اكتبي نفس الكلمة تاني، عشان نتأكد إنها مظبوطة.',
+      yes: 'اطلعي النسخة',
+      min: 8,
+      err: '٨ حروف على الأقل.'
+    });
+    if (!again) return;
+    if (again !== pass) { toast('الكلمتين مش زي بعض.'); return; }
+    toast('بجهّز النسخة...');
+    try {
+      const dump = {
+        pages: await idbAll('pages'),
+        audio: await idbAll('audio'),
+        photos: await idbAll('photos'),
+        meta: await idbAll('meta')
+      };
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const key = await bkDerive(pass, salt);
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, enc.encode(JSON.stringify(pack(dump))));
+      const payload = {
+        app: 'noon-diary',
+        v: 1,
+        at: new Date().toISOString(),
+        kdf: { alg: 'PBKDF2-SHA256', iter: BK_ITER, salt: b64(salt) },
+        iv: b64(iv),
+        ct: b64(new Uint8Array(ct))
+      };
+      const name = 'noon-diary-' + dayKey() + '.noonbak';
+      const blob = new Blob([JSON.stringify(payload)], { type: 'application/octet-stream' });
+      const file = new File([blob], name, { type: 'application/octet-stream' });
+      let done = false;
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: 'نسخة مذكرات نون' });
+          done = true;
+        } catch (e) {
+          if (e && e.name === 'AbortError') done = true;
+        }
+      }
+      if (!done) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 6000);
+      }
+      toast('النسخة طلعت. حطيها في مكان آمن.');
+    } catch (e) {
+      toast('مش عارفة أطلّع النسخة دلوقتي.');
+    }
+  }
+
+  async function importBackup(file) {
+    if (!file) return;
+    let payload;
+    try {
+      payload = JSON.parse(await file.text());
+    } catch (e) {
+      toast('الملف ده مش نسخة من الدفتر.');
+      return;
+    }
+    if (!payload || payload.app !== 'noon-diary' || !payload.ct || !payload.kdf) {
+      toast('الملف ده مش نسخة من الدفتر.');
+      return;
+    }
+    const pass = await askPass({
+      title: 'كلمة سر النسخة',
+      note: 'نفس الكلمة اللي عملتي بيها النسخة.',
+      yes: 'افتحي النسخة',
+      min: 1,
+      err: 'اكتبي الكلمة.'
+    });
+    if (!pass) return;
+    let dump;
+    try {
+      const key = await bkDerive(pass, unb64(payload.kdf.salt));
+      const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(payload.iv) }, key, unb64(payload.ct));
+      dump = unpack(JSON.parse(dec.decode(plain)));
+    } catch (e) {
+      toast('كلمة السر غلط، أو الملف بايظ.');
+      return;
+    }
+    const ok = await askYes('هيتمسح اللي على الموبايل دلوقتي ويتحط مكانه اللي في النسخة، والأرقام السرية هتبقى أرقام النسخة. مفيش رجوع.', 'استرجاع');
+    if (!ok) return;
+    toast('برجّع النسخة...');
+    try {
+      const names = ['pages', 'audio', 'photos', 'meta'];
+      for (let i = 0; i < names.length; i++) {
+        const tx = db.transaction(names[i], 'readwrite');
+        tx.objectStore(names[i]).clear();
+        await new Promise(function (r) { tx.oncomplete = r; tx.onerror = r; tx.onabort = r; });
+      }
+      for (let i = 0; i < names.length; i++) {
+        const rows = dump[names[i]] || [];
+        if (!rows.length) continue;
+        const tx = db.transaction(names[i], 'readwrite');
+        rows.forEach(function (row) { tx.objectStore(names[i]).put(row); });
+        await new Promise(function (r) { tx.oncomplete = r; tx.onerror = r; tx.onabort = r; });
+      }
+      toast('رجعت النسخة. الدفتر هيتقفل دلوقتي.');
+      setTimeout(function () { location.reload(); }, 1000);
+    } catch (e) {
+      toast('حصلت مشكلة في الاسترجاع.');
+    }
+  }
+
+  function bindBackup() {
+    const out = $('#btn-backup-out');
+    const inn = $('#btn-backup-in');
+    if (out) out.addEventListener('click', function () { closePanel(); exportBackup(); });
+    if (inn) inn.addEventListener('click', function () { closePanel(); $('#file-backup').click(); });
+    const inp = $('#file-backup');
+    if (inp) inp.addEventListener('change', function (e) {
+      const f = e.target.files && e.target.files[0];
+      e.target.value = '';
+      importBackup(f);
+    });
+  }
+
   /* ---------------- الإقلاع ---------------- */
 
   async function boot() {
@@ -1375,6 +1611,7 @@
     $('#btn-read').addEventListener('click', readPage);
 
     bindPanel();
+    bindBackup();
     bindGestures();
 
     document.addEventListener('visibilitychange', function () {
