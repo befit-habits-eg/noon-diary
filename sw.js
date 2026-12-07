@@ -17,7 +17,7 @@ const ASSETS = [
   './fonts/amiri-700-lat.woff2',
   './fonts/mirza-700-ar.woff2',
   './fonts/mirza-700-lat.woff2',
-  './icons/icon-1024.png',
+  './icons/icon-1024.jpg',
   './icons/icon-60.png'
 ];
 
