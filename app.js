@@ -312,6 +312,37 @@
       const n = r && r.value ? r.value : 0;
       $('#lock-nights').textContent = nightsLabel(n);
     });
+    idbGet('meta', 'hardLock').then(function (r) {
+      const locked = !!(r && r.at);
+      $('#lock-keypad').hidden = locked;
+      const ins = $('#screen-lock .instruction');
+      if (ins) ins.textContent = locked ? 'الدفتر اتقفل بعد محاولات كتير.' : 'اكتبي الأربع أرقام';
+      if (locked) {
+        const err = $('#lock-error');
+        err.textContent = 'افتحيه بكود الاسترجاع، أو ارجعي نسخة احتياطية.';
+        err.classList.add('show');
+      }
+    });
+    checkBackupNudge();
+  }
+
+  const TWO_WEEKS = 14 * 24 * 3600 * 1000;
+
+  async function checkBackupNudge() {
+    const box = $('#lock-nudge');
+    if (!box) return;
+    box.hidden = true;
+    const hl = await idbGet('meta', 'hardLock');
+    if (hl && hl.at) return;
+    const lb = await idbGet('meta', 'lastBackup');
+    const lk = await idbGet('meta', 'lock');
+    const base = (lb && lb.at) || (lk && lk.created) || 0;
+    if (!base) return;
+    const dis = await idbGet('meta', 'nudgeDismissed');
+    const now = Date.now();
+    if (now - base < TWO_WEEKS) return;
+    if (dis && dis.at && now - dis.at < TWO_WEEKS) return;
+    box.hidden = false;
   }
 
   function lockDigit(d) {
@@ -344,6 +375,14 @@
     if (!key) {
       paintDots($('#lock-dots'), 0);
       wrongTries += 1;
+      const fr = await idbGet('meta', 'fails');
+      const fails = (fr && fr.value ? fr.value : 0) + 1;
+      await idbPut('meta', { key: 'fails', value: fails });
+      if (fails >= 10) {
+        await idbPut('meta', { key: 'hardLock', at: Date.now() });
+        initLock();
+        return;
+      }
       if (wrongTries >= 5) {
         wrongTries = 0;
         lockedUntil = Date.now() + 20000;
@@ -360,6 +399,7 @@
       return;
     }
     wrongTries = 0;
+    await idbPut('meta', { key: 'fails', value: 0 });
     say($('#lock-error'), '');
     if (rec.wrapped) {
       state.dekRaw = new Uint8Array(plain);
@@ -427,6 +467,8 @@
     setupPurpose = 'new';
     if (afterPinChange === 'recovery') {
       afterPinChange = 'page';
+      await idbDel('meta', 'hardLock');
+      await idbPut('meta', { key: 'fails', value: 0 });
       const code = await makeRecovery(state.dekRaw);
       showRecovery(code, async function () {
         state.viewDate = state.today;
@@ -1667,6 +1709,7 @@
         a.remove();
         setTimeout(function () { URL.revokeObjectURL(url); }, 6000);
       }
+      await idbPut('meta', { key: 'lastBackup', at: Date.now() });
       toast('النسخة طلعت. حطيها في مكان آمن.');
     } catch (e) {
       toast('مش عارفة أطلّع النسخة دلوقتي.');
@@ -1772,6 +1815,20 @@
     if (fr) fr.addEventListener('click', forgotPin);
     const cp = $('#btn-change-pin');
     if (cp) cp.addEventListener('click', function () { closePanel(); startPinChange(); });
+    const nc = $('#btn-new-code');
+    if (nc) nc.addEventListener('click', async function () {
+      closePanel();
+      if (!state.dekRaw) { toast('مش متاح دلوقتي.'); return; }
+      const ok = await askYes('كود جديد بدل القديم؟ الكود القديم هيبقى مش شغال.', 'كود جديد');
+      if (!ok) return;
+      const code = await makeRecovery(state.dekRaw);
+      showRecovery(code, function () { show('screen-page'); });
+    });
+    const nx = $('#nudge-x');
+    if (nx) nx.addEventListener('click', async function () {
+      await idbPut('meta', { key: 'nudgeDismissed', at: Date.now() });
+      $('#lock-nudge').hidden = true;
+    });
     const al = $('#autolock');
     if (al) {
       idbGet('meta', 'autolock').then(function (r) {
