@@ -1,6 +1,6 @@
 /* مذكرات نون — خدمة الأوفلاين. كل الملفات محلية، مفيش أي طلب برة. */
 
-const CACHE = 'noon-diary-v9';
+const CACHE = 'noon-diary-v10';
 const ASSETS = [
   './',
   './index.html',
@@ -22,7 +22,12 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  /* بنجيب الملفات من الشبكة مش من كاش المتصفح، عشان التحديث يوصل صح */
+  event.waitUntil(
+    caches.open(CACHE)
+      .then((c) => Promise.all(ASSETS.map((u) => fetch(new Request(u, { cache: 'reload' })).then((r) => c.put(u, r)))))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', (event) => {
