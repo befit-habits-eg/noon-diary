@@ -140,7 +140,7 @@
   /* ---------------- شاشات ---------------- */
 
   function show(id) {
-    ['screen-setup', 'screen-lock', 'screen-page', 'screen-code'].forEach(function (s) {
+    ['screen-setup', 'screen-lock', 'screen-home', 'screen-page', 'screen-code'].forEach(function (s) {
       const n = document.getElementById(s);
       if (n) n.hidden = s !== id;
     });
@@ -518,11 +518,127 @@
     await loadLook();
     maybeInstall();
     state.viewDate = state.today;
-    show('screen-page');
     refreshDates();
+    goHome();
+  }
+
+  /* ---------------- الشاشة الرئيسية والقايمة ---------------- */
+
+  function renderHome() {
+    const d = $('#home-date');
+    if (d) d.textContent = prettyDate(state.today) + ' · ' + moonName(moonPhase(state.today));
+    const pick = $('#photo-pick');
+    if (pick) pick.hidden = true;
+  }
+
+  function goHome() {
+    if (recorder) stopRec();
+    saveNow();
+    renderHome();
+    show('screen-home');
+  }
+
+  function openTodayNow() {
+    state.today = dayKey();
+    state.viewDate = state.today;
+    state.current = state.pages.get(state.today) || { text: '', audios: [] };
+    show('screen-page');
     render(state.today, true);
     updateHeader(state.today);
     updateNav();
+  }
+
+  function openNote(date) {
+    closeDrawer();
+    state.today = dayKey();
+    if (date === state.viewDate && !$('#screen-page').hidden) return;
+    state.viewDate = date;
+    state.current = state.pages.get(date) || { text: '', audios: [] };
+    show('screen-page');
+    render(date, true);
+    updateHeader(date);
+    updateNav();
+  }
+
+  function notePreview(date) {
+    const d = state.pages.get(date);
+    const tags = [];
+    if (!d) return { text: 'فاضية', tags: tags };
+    if (d.audios && d.audios.length) tags.push(d.audios.length > 1 ? arDigits(d.audios.length) + ' تسجيلات' : 'تسجيل صوتي');
+    if (d.photo) tags.push('صورة');
+    if (d.love) tags.push('قلب');
+    const t = (d.text || '').replace(/\s+/g, ' ').trim();
+    return { text: t ? t.slice(0, 44) + (t.length > 44 ? '…' : '') : '', tags: tags };
+  }
+
+  function renderDrawer() {
+    refreshDates();
+    const host = $('#drawer-list');
+    if (!host) return;
+    host.replaceChildren();
+    state.dates.forEach(function (date) {
+      const pv = notePreview(date);
+      const row = el('button', 'note-row');
+      row.type = 'button';
+      if (date === state.viewDate) row.classList.add('on');
+      const dt = el('span', 'nr-date');
+      dt.textContent = (date === state.today ? 'النهاردة · ' : '') + prettyDate(date);
+      row.appendChild(dt);
+      if (pv.text) {
+        const sub = el('span', 'nr-sub');
+        sub.textContent = pv.text;
+        row.appendChild(sub);
+      }
+      if (pv.tags.length) {
+        const tg = el('span', 'nr-tags');
+        tg.textContent = pv.tags.join(' · ');
+        row.appendChild(tg);
+      }
+      row.addEventListener('click', function () { openNote(date); });
+      host.appendChild(row);
+    });
+  }
+
+  function openDrawer() {
+    renderDrawer();
+    const w = $('#drawer-wrap');
+    if (w) w.hidden = false;
+  }
+
+  function closeDrawer() {
+    const w = $('#drawer-wrap');
+    if (w) w.hidden = true;
+  }
+
+  function bindHome() {
+    const on = function (id, fn) {
+      const n = document.getElementById(id);
+      if (n) n.addEventListener('click', fn);
+    };
+    on('choice-write', function () {
+      openTodayNow();
+      const ta = document.querySelector('.writer');
+      if (ta) setTimeout(function () { ta.focus(); }, 240);
+    });
+    on('choice-voice', function () {
+      openTodayNow();
+      if (!(recorder && recorder.state === 'recording')) toggleRec();
+    });
+    on('choice-photo', function () {
+      const pick = $('#photo-pick');
+      if (!pick) return;
+      pick.hidden = !pick.hidden;
+      if (!pick.hidden) pick.scrollIntoView({ block: 'nearest' });
+    });
+    on('choice-gal', function () { openTodayNow(); $('#file-gal').click(); });
+    on('choice-cam', function () { openTodayNow(); $('#file-cam').click(); });
+    on('btn-drawer-home', openDrawer);
+    on('btn-list', openDrawer);
+    on('drawer-x', closeDrawer);
+    on('drawer-new', function () { closeDrawer(); openTodayNow(); });
+    on('btn-home', goHome);
+    const w = $('#drawer-wrap');
+    if (w) w.addEventListener('click', function (e) { if (e.target === w) closeDrawer(); });
   }
 
   async function loadPages() {
@@ -1561,7 +1677,7 @@
     const th = await idbGet('meta', 'theme');
     state.theme = (th && th.value) || 'light';
     const sc = await idbGet('meta', 'scene');
-    state.scene = (sc && sc.value) || 'none';
+    state.scene = (sc && sc.value) || 'galaxy';
     const nt = await idbGet('meta', 'night');
     if (nt && nt.value) {
       state.nightAuto = false;
@@ -2032,6 +2148,7 @@
     $('#btn-older').addEventListener('click', goOlder);
     $('#btn-today').addEventListener('click', function () { go(state.today); });
     $('#btn-read').addEventListener('click', readPage);
+    bindHome();
 
     bindPanel();
     bootSplash();
