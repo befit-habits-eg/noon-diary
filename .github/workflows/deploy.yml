@@ -32,6 +32,7 @@ jobs:
           mkdir -p _site
           cp index.html styles.css app.js sw.js manifest.webmanifest _site/
           cp -r icons fonts _site/
+          find . -maxdepth 1 -name '*.apk' -exec cp {} _site/ \;
           ls -la _site _site/icons _site/fonts
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
